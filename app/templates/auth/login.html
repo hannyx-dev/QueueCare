@@ -66,9 +66,20 @@
         }
 
         .message {
-            color: #b00020;
             text-align: center;
             margin-top: 12px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .message.error {
+            color: #b00020;
+            background: #fdecea;
+        }
+
+        .message.success {
+            color: #256029;
+            background: #e8f5e9;
         }
 
         .register-link {
@@ -86,7 +97,7 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message {{ category }}">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 

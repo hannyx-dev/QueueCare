@@ -69,8 +69,16 @@
             padding: 10px;
             margin-bottom: 10px;
             border-radius: 5px;
+        }
+
+        .message.success {
             background: #e8f5e9;
             color: #256029;
+        }
+
+        .message.error {
+            background: #fdecea;
+            color: #b00020;
         }
     </style>
 </head>
@@ -81,7 +89,7 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message {{ category }}">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 

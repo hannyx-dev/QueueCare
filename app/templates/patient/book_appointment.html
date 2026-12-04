@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | QueueCare</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #243b53;
+            margin-top: 0;
+        }
+
+        p.subtitle {
+            color: #627d98;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #243b53;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #ccd2d8;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            margin-top: 24px;
+            padding: 12px 22px;
+            background: #2463a6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1b4f87;
+        }
+
+        .message {
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .message.error {
+            background: #fdecea;
+            color: #b00020;
+        }
+
+        .links {
+            margin-top: 22px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .links a {
+            color: #2463a6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Book Appointment</h1>
+        <p class="subtitle">Select a doctor, date, and 30-minute clinic time slot (09:00 AM - 04:30 PM).</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if doctors %}
+            <form method="POST">
+                <label for="doctor_id">Doctor</label>
+                <select id="doctor_id" name="doctor_id" required>
+                    <option value="">-- Select a Doctor --</option>
+                    {% for doctor in doctors %}
+                        <option value="{{ doctor.doctor_id }}"
+                            {% if form_data.doctor_id == doctor.doctor_id|string %}selected{% endif %}>
+                            {{ doctor.full_name }} ({{ doctor.specialization }}{% if doctor.consultation_fee is not none %} - Rs. {{ doctor.consultation_fee }}{% endif %})
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="appointment_date">Appointment Date</label>
+                <input
+                    type="date"
+                    id="appointment_date"
+                    name="appointment_date"
+                    min="{{ min_date }}"
+                    value="{{ form_data.appointment_date }}"
+                    required
+                >
+
+                <label for="appointment_time">Time Slot</label>
+                <select id="appointment_time" name="appointment_time" required>
+                    <option value="">-- Select a Time Slot --</option>
+                    {% for value, label in slot_choices %}
+                        <option value="{{ value }}"
+                            {% if form_data.appointment_time == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="reason">Reason for Visit (Optional)</label>
+                <textarea
+                    id="reason"
+                    name="reason"
+                    maxlength="255"
+                    placeholder="Briefly describe your symptoms or reason for visit"
+                >{{ form_data.reason }}</textarea>
+
+                <button type="submit">Confirm Appointment</button>
+            </form>
+        {% else %}
+            <p>No doctors are currently available for booking.</p>
+        {% endif %}
+
+        <div class="links">
+            <a href="{{ url_for('patient.doctor_directory') }}">Browse Doctors</a>
+            <a href="{{ url_for('patient.appointments') }}">Appointment History</a>
+            <a href="{{ url_for('patient.dashboard') }}">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

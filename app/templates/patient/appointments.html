@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments | QueueCare</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #243b53;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2463a6;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #243b53;
+        }
+
+        .btn-danger {
+            background: #c0392b;
+            color: white;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .message.error {
+            background: #fdecea;
+            color: #b00020;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+        }
+
+        .appt-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .appt-info p {
+            margin: 4px 0;
+            color: #486581;
+        }
+
+        .appt-info h3 {
+            margin: 0 0 6px 0;
+            color: #243b53;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-scheduled { background: #e3f2fd; color: #1565c0; }
+        .badge-checked_in { background: #fff8e1; color: #b76e00; }
+        .badge-in_progress { background: #ede7f6; color: #5e35b1; }
+        .badge-completed { background: #e8f5e9; color: #256029; }
+        .badge-cancelled { background: #fdecea; color: #b00020; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .empty {
+            color: #627d98;
+        }
+
+        .back-link {
+            color: #2463a6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <h1>My Appointments</h1>
+            <div>
+                <a class="btn btn-primary" href="{{ url_for('patient.book_appointment') }}">Book New Appointment</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="section">
+            <h2>Upcoming &amp; Active Appointments</h2>
+            {% if upcoming_appointments %}
+                {% for appt in upcoming_appointments %}
+                    <div class="appt-card">
+                        <div class="appt-info">
+                            <h3>{{ appt.doctor.full_name }} ({{ appt.doctor.specialization }})</h3>
+                            <p><strong>Date:</strong> {{ appt.appointment_date.strftime('%Y-%m-%d') }} | <strong>Time:</strong> {{ appt.formatted_time }}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_', ' ') }}</span>
+                                {% if appt.queue_number is not none %}
+                                    | <strong>Queue #:</strong> {{ appt.queue_number }}
+                                {% endif %}
+                            </p>
+                            {% if appt.reason %}
+                                <p><strong>Reason:</strong> {{ appt.reason }}</p>
+                            {% endif %}
+                        </div>
+
+                        {% if appt.can_modify %}
+                            <div class="actions">
+                                <a class="btn btn-secondary" href="{{ url_for('patient.reschedule_appointment', appointment_id=appt.appointment_id) }}">Reschedule</a>
+                                <form method="POST" action="{{ url_for('patient.cancel_appointment', appointment_id=appt.appointment_id) }}" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                    <button type="submit" class="btn btn-danger">Cancel</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">You have no upcoming appointments.</p>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h2>Past &amp; Cancelled Appointments</h2>
+            {% if past_appointments %}
+                {% for appt in past_appointments %}
+                    <div class="appt-card">
+                        <div class="appt-info">
+                            <h3>{{ appt.doctor.full_name }} ({{ appt.doctor.specialization }})</h3>
+                            <p><strong>Date:</strong> {{ appt.appointment_date.strftime('%Y-%m-%d') }} | <strong>Time:</strong> {{ appt.formatted_time }}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_', ' ') }}</span>
+                                {% if appt.queue_number is not none %}
+                                    | <strong>Queue #:</strong> {{ appt.queue_number }}
+                                {% endif %}
+                            </p>
+                            {% if appt.reason %}
+                                <p><strong>Reason:</strong> {{ appt.reason }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty">No past or cancelled appointments yet.</p>
+            {% endif %}
+        </div>
+
+        <p><a class="back-link" href="{{ url_for('patient.dashboard') }}">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>

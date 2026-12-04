@@ -49,7 +49,7 @@ def register():
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():
-    if current_user.is_authenticated:
+    if current_user.is_authenticated and current_user.role == "patient":
         return redirect(url_for("patient.dashboard"))
 
     if request.method == "POST":
