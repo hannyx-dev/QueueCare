@@ -176,6 +176,7 @@
                             <div class="actions">
                                 <a class="btn btn-secondary" href="{{ url_for('patient.reschedule_appointment', appointment_id=appt.appointment_id) }}">Reschedule</a>
                                 <form method="POST" action="{{ url_for('patient.cancel_appointment', appointment_id=appt.appointment_id) }}" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-danger">Cancel</button>
                                 </form>
                             </div>

@@ -65,9 +65,20 @@
         }
 
         .message {
-            color: #b00020;
             text-align: center;
             margin-top: 12px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .message.error {
+            color: #b00020;
+            background: #fdecea;
+        }
+
+        .message.success {
+            color: #256029;
+            background: #e8f5e9;
         }
 
         .login-link {
@@ -84,19 +95,20 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message {{ category }}">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="full_name">Full Name</label>
-            <input type="text" id="full_name" name="full_name" required>
+            <input type="text" id="full_name" name="full_name" maxlength="100" required>
 
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required>
+            <input type="email" id="email" name="email" maxlength="120" required>
 
             <label for="contact">Contact Number</label>
-            <input type="text" id="contact" name="contact">
+            <input type="text" id="contact" name="contact" maxlength="20">
 
             <label for="password">Password</label>
             <input type="password" id="password" name="password" minlength="8" required>

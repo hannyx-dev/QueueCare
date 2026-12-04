@@ -109,6 +109,7 @@
 
         {% if doctors %}
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label for="doctor_id">Doctor</label>
                 <select id="doctor_id" name="doctor_id" required>
                     <option value="">-- Select a Doctor --</option>

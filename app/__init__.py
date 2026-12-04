@@ -2,7 +2,7 @@
 from flask import Flask, redirect, url_for
 from flask_login import current_user
 from config import Config
-from app.extensions import db, login_manager
+from app.extensions import db, login_manager, csrf
 
 
 def create_app(test_config=None):
@@ -14,6 +14,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
     login_manager.login_view = "auth.login"
 

@@ -107,6 +107,7 @@
         {% endwith %}
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="appointment_date">New Appointment Date</label>
             <input
                 type="date"
