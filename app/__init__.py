@@ -35,10 +35,17 @@ def create_app(test_config=None):
     from app.patients import patient
     app.register_blueprint(patient, url_prefix="/patient")
 
+    from app.admin import admin
+    app.register_blueprint(admin, url_prefix="/admin")
+
     @app.route("/")
     def index():
-        if current_user.is_authenticated and current_user.role == "patient":
-            return redirect(url_for("patient.dashboard"))
+        if current_user.is_authenticated:
+            if current_user.role == "patient":
+                return redirect(url_for("patient.dashboard"))
+            if current_user.role == "admin":
+                return redirect(url_for("admin.dashboard"))
+
         return redirect(url_for("auth.login"))
 
     return app

@@ -1,3 +1,4 @@
+
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
@@ -59,6 +60,7 @@ def register():
         user.set_password(password)
 
         db.session.add(user)
+
         try:
             db.session.commit()
         except IntegrityError:
@@ -74,8 +76,12 @@ def register():
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():
-    if current_user.is_authenticated and current_user.role == "patient":
-        return redirect(url_for("patient.dashboard"))
+    if current_user.is_authenticated:
+        if current_user.role == "admin":
+            return redirect(url_for("admin.dashboard"))
+
+        if current_user.role == "patient":
+            return redirect(url_for("patient.dashboard"))
 
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -84,12 +90,17 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user and user.check_password(password) and user.is_active:
-            if user.role != "patient":
-                flash("Please use the appropriate login for your account.", "error")
-                return redirect(url_for("auth.login"))
 
-            login_user(user)
-            return redirect(url_for("patient.dashboard"))
+            if user.role == "admin":
+                login_user(user)
+                return redirect(url_for("admin.dashboard"))
+
+            if user.role == "patient":
+                login_user(user)
+                return redirect(url_for("patient.dashboard"))
+
+            flash("Please use the appropriate login for your account.", "error")
+            return redirect(url_for("auth.login"))
 
         flash("Invalid email or password.", "error")
         return redirect(url_for("auth.login"))
