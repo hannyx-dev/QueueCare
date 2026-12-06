@@ -1,4 +1,4 @@
-﻿from functools import wraps
+from functools import wraps
 
 from flask import Blueprint, render_template, redirect, url_for, flash, abort
 from flask_login import login_required, current_user
@@ -7,6 +7,7 @@ from app.extensions import db
 from app.models.user import User
 from app.models.doctor import Doctor
 from app.models.appointment import Appointment
+from app.models.constants import BOOKED, CANCELLED, COMPLETED
 
 admin = Blueprint("admin", __name__)
 
@@ -28,12 +29,12 @@ def dashboard():
         "total_users": User.query.count(),
         "total_patients": User.query.filter_by(role="patient").count(),
         "total_doctors": Doctor.query.count(),
-        "available_doctors": Doctor.query.filter_by(is_available=True).count(),
-        "unavailable_doctors": Doctor.query.filter_by(is_available=False).count(),
+        "available_doctors": Doctor.query.join(User).filter(User.is_active.is_(True)).count(),
+        "unavailable_doctors": Doctor.query.join(User).filter(User.is_active.is_(False)).count(),
         "total_appointments": Appointment.query.count(),
-        "scheduled": Appointment.query.filter_by(status="scheduled").count(),
-        "completed": Appointment.query.filter_by(status="completed").count(),
-        "cancelled": Appointment.query.filter_by(status="cancelled").count(),
+        "scheduled": Appointment.query.filter_by(status=BOOKED).count(),
+        "completed": Appointment.query.filter_by(status=COMPLETED).count(),
+        "cancelled": Appointment.query.filter_by(status=CANCELLED).count(),
     }
 
     return render_template("admin/dashboard.html", stats=statistics)
@@ -42,7 +43,7 @@ def dashboard():
 @admin.route("/doctors")
 @admin_required
 def doctors():
-    doctor_list = Doctor.query.order_by(Doctor.full_name).all()
+    doctor_list = Doctor.query.join(User).order_by(User.full_name).all()
     return render_template("admin/doctors.html", doctors=doctor_list)
 
 

@@ -4,8 +4,10 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 
 from app.extensions import db
+from app.doctors import services as doctor_services
 from app.models.doctor import Doctor
 from app.models.appointment import Appointment
+from app.models.user import User
 
 patient = Blueprint("patient", __name__)
 
@@ -125,19 +127,20 @@ def profile():
 def doctor_directory():
     specialization = request.args.get("specialization", "").strip()
 
-    query = Doctor.query.filter_by(is_available=True)
+    query = Doctor.query.join(User).filter(User.is_active.is_(True))
 
     if specialization:
         query = query.filter(
             Doctor.specialization.ilike(f"%{specialization}%")
         )
 
-    doctors = query.order_by(Doctor.full_name).all()
+    doctors = query.order_by(User.full_name).all()
 
     specializations = [
         row[0]
         for row in db.session.query(Doctor.specialization)
-        .filter_by(is_available=True)
+        .join(User)
+        .filter(User.is_active.is_(True))
         .distinct()
         .order_by(Doctor.specialization)
         .all()
@@ -155,7 +158,12 @@ def doctor_directory():
 @login_required
 @patient_required
 def book_appointment():
-    doctors = Doctor.query.filter_by(is_available=True).order_by(Doctor.full_name).all()
+    doctors = (
+        Doctor.query.join(User)
+        .filter(User.is_active.is_(True))
+        .order_by(User.full_name)
+        .all()
+    )
     slot_choices = Appointment.get_slot_choices()
     min_date = date.today().isoformat()
 
@@ -182,10 +190,14 @@ def book_appointment():
 
         doctor = None
         if raw_doctor_id.isdigit():
-            doctor = Doctor.query.filter_by(
-                doctor_id=int(raw_doctor_id),
-                is_available=True,
-            ).first()
+            doctor = (
+                Doctor.query.join(User)
+                .filter(
+                    Doctor.doctor_id == int(raw_doctor_id),
+                    User.is_active.is_(True),
+                )
+                .first()
+            )
 
         error = None
         parsed_date = None
@@ -198,7 +210,11 @@ def book_appointment():
 
         if not error:
             parsed_time = Appointment.parse_slot(raw_time)
-            if not parsed_time:
+            if doctor.start_time and doctor.end_time:
+                valid_slots = doctor_services.generate_slots(doctor, parsed_date)
+                if not parsed_time or parsed_time not in valid_slots:
+                    error = "Selected time slot is outside the doctor's available working days or hours."
+            elif not parsed_time or parsed_time not in Appointment.TIME_SLOTS:
                 error = "Please select a valid 30-minute time slot between 09:00 AM and 04:30 PM."
 
         if not error and len(reason) > 255:
@@ -325,7 +341,11 @@ def reschedule_appointment(appointment_id):
 
         if not error:
             parsed_time = Appointment.parse_slot(raw_time)
-            if not parsed_time:
+            if appointment.doctor.start_time and appointment.doctor.end_time:
+                valid_slots = doctor_services.generate_slots(appointment.doctor, parsed_date)
+                if not parsed_time or parsed_time not in valid_slots:
+                    error = "Selected time slot is outside the doctor's available working days or hours."
+            elif not parsed_time or parsed_time not in Appointment.TIME_SLOTS:
                 error = "Please select a valid 30-minute time slot between 09:00 AM and 04:30 PM."
 
         if not error and _has_doctor_slot_conflict(

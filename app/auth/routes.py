@@ -74,14 +74,21 @@ def register():
     return render_template("auth/register.html")
 
 
+def _role_home(role):
+    return {
+        "admin": "admin.dashboard",
+        "patient": "patient.dashboard",
+        "doctor": "doctors.doctor_dashboard",
+        "receptionist": "queue.receptionist_dashboard",
+    }.get(role)
+
+
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        if current_user.role == "admin":
-            return redirect(url_for("admin.dashboard"))
-
-        if current_user.role == "patient":
-            return redirect(url_for("patient.dashboard"))
+        endpoint = _role_home(current_user.role)
+        if endpoint:
+            return redirect(url_for(endpoint))
 
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
@@ -90,14 +97,10 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user and user.check_password(password) and user.is_active:
-
-            if user.role == "admin":
+            endpoint = _role_home(user.role)
+            if endpoint:
                 login_user(user)
-                return redirect(url_for("admin.dashboard"))
-
-            if user.role == "patient":
-                login_user(user)
-                return redirect(url_for("patient.dashboard"))
+                return redirect(url_for(endpoint))
 
             flash("Please use the appropriate login for your account.", "error")
             return redirect(url_for("auth.login"))
