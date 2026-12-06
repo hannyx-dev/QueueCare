@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard | QueueCare</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            color: #243b53;
+            margin-top: 0;
+        }
+
+        .header p {
+            color: #627d98;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            color: #243b53;
+            font-size: 19px;
+        }
+
+        .card p {
+            color: #627d98;
+            line-height: 1.5;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 10px;
+            color: #2463a6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .logout-button {
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .upcoming {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .upcoming h2 {
+            color: #243b53;
+            margin-top: 0;
+        }
+
+        .upcoming-item {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 0;
+        }
+
+        .upcoming-item:last-child {
+            border-bottom: none;
+        }
+
+        .message {
+            padding: 10px 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .message.error {
+            background: #fdecea;
+            color: #b00020;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="header">
+            <h1>Welcome, {{ user.full_name }}!</h1>
+            <p>Welcome to your QueueCare patient dashboard.</p>
+            <p>Manage your profile and access your healthcare services.</p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h2>My Profile</h2>
+                <p>View and update your personal information.</p>
+                <a href="{{ url_for('patient.profile') }}">View Profile</a>
+            </div>
+
+            <div class="card">
+                <h2>Find a Doctor</h2>
+                <p>Explore available doctors and their specializations.</p>
+                <a href="{{ url_for('patient.doctor_directory') }}">Browse Doctors</a>
+            </div>
+
+            <div class="card">
+                <h2>Book Appointment</h2>
+                <p>Schedule an appointment with a doctor.</p>
+                <a href="{{ url_for('patient.book_appointment') }}">Book Now</a>
+            </div>
+
+            <div class="card">
+                <h2>Appointment History</h2>
+                <p>View your previous and upcoming appointments.</p>
+                <a href="{{ url_for('patient.appointments') }}">View Appointments</a>
+            </div>
+
+        </div>
+
+        <div class="upcoming">
+            <h2>Upcoming Appointments</h2>
+            {% if upcoming_appointments %}
+                {% for appt in upcoming_appointments %}
+                    <div class="upcoming-item">
+                        <strong>{{ appt.doctor.full_name }}</strong> ({{ appt.doctor.specialization }})
+                        — {{ appt.appointment_date.strftime('%Y-%m-%d') }} at {{ appt.formatted_time }}
+                        [{{ appt.status.replace('_', ' ') }}]
+                    </div>
+                {% endfor %}
+                <p><a href="{{ url_for('patient.appointments') }}">Manage all appointments</a></p>
+            {% else %}
+                <p>You have no upcoming appointments. <a href="{{ url_for('patient.book_appointment') }}">Book one now</a>.</p>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="logout-button">Log Out</button>
+        </form>
+
+    </div>
+
+</body>
+</html>

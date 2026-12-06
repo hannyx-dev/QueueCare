@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reschedule Appointment | QueueCare</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #243b53;
+            margin-top: 0;
+        }
+
+        .summary {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .summary p {
+            margin: 4px 0;
+            color: #486581;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #243b53;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            border: 1px solid #ccd2d8;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 24px;
+            padding: 12px 22px;
+            background: #2463a6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .message {
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        .message.success {
+            background: #e8f5e9;
+            color: #256029;
+        }
+
+        .message.error {
+            background: #fdecea;
+            color: #b00020;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2463a6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reschedule Appointment</h1>
+
+        <div class="summary">
+            <p><strong>Doctor:</strong> {{ appointment.doctor.full_name }} ({{ appointment.doctor.specialization }})</p>
+            <p><strong>Current Slot:</strong> {{ appointment.appointment_date.strftime('%Y-%m-%d') }} at {{ appointment.formatted_time }}</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="appointment_date">New Appointment Date</label>
+            <input
+                type="date"
+                id="appointment_date"
+                name="appointment_date"
+                min="{{ min_date }}"
+                value="{{ form_data.appointment_date }}"
+                required
+            >
+
+            <label for="appointment_time">New Time Slot</label>
+            <select id="appointment_time" name="appointment_time" required>
+                {% for value, label in slot_choices %}
+                    <option value="{{ value }}"
+                        {% if form_data.appointment_time == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Save New Schedule</button>
+        </form>
+
+        <a class="back" href="{{ url_for('patient.appointments') }}">Back to My Appointments</a>
+    </div>
+</body>
+</html>

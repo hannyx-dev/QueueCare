@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find a Doctor | QueueCare</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #243b53;
+        }
+
+        .filter {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        select, button {
+            padding: 11px;
+            border-radius: 6px;
+            border: 1px solid #ccd2d8;
+        }
+
+        button {
+            background: #2463a6;
+            color: white;
+            cursor: pointer;
+        }
+
+        .doctors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .doctor-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .doctor-card h2 {
+            color: #243b53;
+        }
+
+        .specialization {
+            color: #2463a6;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        a {
+            color: #2463a6;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Find a Doctor</h1>
+        <p>Browse available doctors at QueueCare.</p>
+
+        <form method="GET" class="filter">
+            <label for="specialization">Filter by specialization:</label>
+
+            <select name="specialization" id="specialization">
+                <option value="">All Specializations</option>
+
+                {% for item in specializations %}
+                    <option value="{{ item }}"
+                        {% if selected_specialization == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Search</button>
+        </form>
+
+        {% if doctors %}
+            <div class="doctors">
+
+                {% for doctor in doctors %}
+                    <div class="doctor-card">
+
+                        <h2>{{ doctor.full_name }}</h2>
+
+                        <p class="specialization">
+                            {{ doctor.specialization }}
+                        </p>
+
+                        {% if doctor.qualification %}
+                            <p>Qualification: {{ doctor.qualification }}</p>
+                        {% endif %}
+
+                        {% if doctor.experience_years is not none %}
+                            <p>Experience: {{ doctor.experience_years }} years</p>
+                        {% endif %}
+
+                        {% if doctor.consultation_fee is not none %}
+                            <p>Consultation Fee: Rs. {{ doctor.consultation_fee }}</p>
+                        {% endif %}
+
+                        {% if doctor.bio %}
+                            <p>{{ doctor.bio }}</p>
+                        {% endif %}
+
+                        <p>
+                            <a href="{{ url_for('patient.book_appointment', doctor_id=doctor.doctor_id) }}">
+                                Book Appointment
+                            </a>
+                        </p>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+            <div class="empty">
+                <p>No doctors are currently available for this selection.</p>
+            </div>
+        {% endif %}
+
+        <p><a href="{{ url_for('patient.dashboard') }}">Back to Dashboard</a></p>
+
+    </div>
+</body>
+</html>
