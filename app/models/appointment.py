@@ -1,5 +1,14 @@
 from datetime import datetime, time, timezone
+
 from app.extensions import db
+from app.models.constants import (
+    APPOINTMENT_STATUSES,
+    BOOKED,
+    CANCELLED,
+    CHECKED_IN,
+    COMPLETED,
+    IN_PROGRESS,
+)
 
 
 def utc_now():
@@ -9,24 +18,25 @@ def utc_now():
 class Appointment(db.Model):
     __tablename__ = "appointments"
 
-    STATUS_SCHEDULED = "scheduled"
-    STATUS_CHECKED_IN = "checked_in"
-    STATUS_IN_PROGRESS = "in_progress"
-    STATUS_COMPLETED = "completed"
-    STATUS_CANCELLED = "cancelled"
+    STATUS_BOOKED = BOOKED
+    STATUS_SCHEDULED = BOOKED  # alias for compatibility
+    STATUS_CHECKED_IN = CHECKED_IN
+    STATUS_IN_PROGRESS = IN_PROGRESS
+    STATUS_COMPLETED = COMPLETED
+    STATUS_CANCELLED = CANCELLED
 
     ACTIVE_STATUSES = (
-        STATUS_SCHEDULED,
-        STATUS_CHECKED_IN,
-        STATUS_IN_PROGRESS,
+        BOOKED,
+        CHECKED_IN,
+        IN_PROGRESS,
     )
     HISTORY_STATUSES = (
-        STATUS_COMPLETED,
-        STATUS_CANCELLED,
+        COMPLETED,
+        CANCELLED,
     )
-    VALID_STATUSES = ACTIVE_STATUSES + HISTORY_STATUSES
+    VALID_STATUSES = tuple(APPOINTMENT_STATUSES)
 
-    # Fixed 30-minute clinic slots from 09:00 AM to 04:30 PM
+    # Default 30-minute clinic slots from 09:00 AM to 04:30 PM
     TIME_SLOTS = tuple(
         time(hour, minute)
         for hour in range(9, 17)
@@ -53,10 +63,9 @@ class Appointment(db.Model):
     status = db.Column(
         db.String(20),
         nullable=False,
-        default=STATUS_SCHEDULED,
+        default=BOOKED,
         index=True,
     )
-    queue_number = db.Column(db.Integer, nullable=True)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     updated_at = db.Column(
         db.DateTime,
@@ -65,8 +74,15 @@ class Appointment(db.Model):
         onupdate=utc_now,
     )
 
-    patient = db.relationship("User", backref=db.backref("appointments", lazy=True))
-    doctor = db.relationship("Doctor", backref=db.backref("appointments", lazy=True))
+    patient = db.relationship(
+        "User",
+        foreign_keys=[patient_id],
+        backref=db.backref("appointments", lazy=True),
+    )
+    doctor = db.relationship(
+        "Doctor",
+        backref=db.backref("appointments", lazy=True),
+    )
 
     @classmethod
     def get_slot_choices(cls):
@@ -78,14 +94,13 @@ class Appointment(db.Model):
 
     @classmethod
     def parse_slot(cls, value):
-        """Parse an HH:MM string and return a valid slot time object, or None."""
+        """Parse an HH:MM string and return a time object, or None."""
         if not value:
             return None
         try:
-            parsed = datetime.strptime(value.strip(), "%H:%M").time()
+            return datetime.strptime(value.strip(), "%H:%M").time()
         except ValueError:
             return None
-        return parsed if parsed in cls.TIME_SLOTS else None
 
     @property
     def formatted_time(self):
@@ -93,7 +108,11 @@ class Appointment(db.Model):
 
     @property
     def can_modify(self):
-        return self.status == self.STATUS_SCHEDULED
+        return self.status == BOOKED
+
+    @property
+    def queue_number(self):
+        return self.queue_entry.queue_number if self.queue_entry else None
 
     def __repr__(self):
         return (
