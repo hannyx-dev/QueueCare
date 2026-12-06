@@ -39,18 +39,27 @@ class AdminTestCase(unittest.TestCase):
         )
         self.patient.set_password("password123")
 
-        self.doctor = Doctor(
+        self.doctor_user = User(
             full_name="Dr. Ahmed Khan",
-            specialization="Cardiology",
             email="doctor@test.com",
-            is_available=True,
+            role="doctor",
+            is_active=True,
         )
+        self.doctor_user.set_password("password123")
 
         db.session.add_all([
             self.admin,
             self.patient,
-            self.doctor,
+            self.doctor_user,
         ])
+        db.session.flush()
+
+        self.doctor = Doctor(
+            user_id=self.doctor_user.user_id,
+            specialization="Cardiology",
+        )
+
+        db.session.add(self.doctor)
         db.session.commit()
 
     def tearDown(self):
@@ -117,7 +126,7 @@ class AdminTestCase(unittest.TestCase):
             doctor_id=self.doctor.doctor_id,
             appointment_date=date.today() + timedelta(days=1),
             appointment_time=time(9, 0),
-            status="scheduled",
+            status=Appointment.STATUS_BOOKED,
         )
 
         db.session.add(appointment)

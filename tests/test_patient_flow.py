@@ -8,6 +8,7 @@ from app import create_app
 from app.extensions import db
 from app.models.appointment import Appointment
 from app.models.doctor import Doctor
+from app.models.queue import Queue
 from app.models.user import User
 
 CSRF_INPUT_RE = re.compile(
@@ -60,27 +61,29 @@ class PatientFlowTestCase(unittest.TestCase):
         )
         self.doctor_user.set_password("password123")
 
-        self.available_doctor = Doctor(
+        self.avail_doc_user = User(
             full_name="Dr. Ahmed Khan",
-            specialization="Cardiology",
             email="ahmed@example.com",
-            consultation_fee=2000,
-            is_available=True,
+            role="doctor",
+            is_active=True,
         )
-        self.second_available_doctor = Doctor(
+        self.avail_doc_user.set_password("password123")
+
+        self.second_doc_user = User(
             full_name="Dr. Sara Ali",
-            specialization="Dermatology",
             email="sara@example.com",
-            consultation_fee=1800,
-            is_available=True,
+            role="doctor",
+            is_active=True,
         )
-        self.unavailable_doctor = Doctor(
+        self.second_doc_user.set_password("password123")
+
+        self.unavail_doc_user = User(
             full_name="Dr. Unavailable",
-            specialization="Neurology",
             email="unavailable@example.com",
-            consultation_fee=1500,
-            is_available=False,
+            role="doctor",
+            is_active=False,
         )
+        self.unavail_doc_user.set_password("password123")
 
         db.session.add_all(
             [
@@ -88,6 +91,31 @@ class PatientFlowTestCase(unittest.TestCase):
                 self.patient2,
                 self.inactive_patient,
                 self.doctor_user,
+                self.avail_doc_user,
+                self.second_doc_user,
+                self.unavail_doc_user,
+            ]
+        )
+        db.session.flush()
+
+        self.available_doctor = Doctor(
+            user_id=self.avail_doc_user.user_id,
+            specialization="Cardiology",
+            consultation_fee=2000,
+        )
+        self.second_available_doctor = Doctor(
+            user_id=self.second_doc_user.user_id,
+            specialization="Dermatology",
+            consultation_fee=1800,
+        )
+        self.unavailable_doctor = Doctor(
+            user_id=self.unavail_doc_user.user_id,
+            specialization="Neurology",
+            consultation_fee=1500,
+        )
+
+        db.session.add_all(
+            [
                 self.available_doctor,
                 self.second_available_doctor,
                 self.unavailable_doctor,
@@ -349,14 +377,12 @@ class PatientFlowTestCase(unittest.TestCase):
         self.assertEqual(self.patient1.contact, "03001111111")
 
     def test_non_patient_role_protection(self):
-        # Non-patient cannot log in via patient login
+        # Doctor logs in and is redirected to doctor dashboard
         resp = self.login("doctor.user@example.com")
         self.assertEqual(resp.status_code, 302)
-        self.assertIn("/auth/login", resp.location)
+        self.assertIn("/doctor/dashboard", resp.location)
 
-        # Even if authenticated in session as non-patient, /patient/* returns 403
-        self.client.get("/_test_login_doctor")
-
+        # Authenticated doctor cannot access /patient/* (returns 403)
         for path in [
             "/patient/dashboard",
             "/patient/profile",
@@ -367,9 +393,10 @@ class PatientFlowTestCase(unittest.TestCase):
             r = self.client.get(path)
             self.assertEqual(r.status_code, 403, f"Expected 403 for {path}")
 
-        # Verify /auth/login does not redirect-loop for authenticated non-patient
+        # Verify /auth/login redirects authenticated doctor to their dashboard (no loop)
         login_get = self.client.get("/auth/login", follow_redirects=False)
-        self.assertEqual(login_get.status_code, 200)
+        self.assertEqual(login_get.status_code, 302)
+        self.assertIn("/doctor/dashboard", login_get.location)
 
     def test_doctor_directory_filter_empty_and_book_link(self):
         # Unauthenticated redirects to login
@@ -405,7 +432,6 @@ class PatientFlowTestCase(unittest.TestCase):
             appointment_date=date.fromisoformat(self.day_after),
             appointment_time=time(11, 0),
             status=Appointment.STATUS_CHECKED_IN,
-            queue_number=3,
         )
         completed = Appointment(
             patient_id=self.patient1.user_id,
@@ -413,9 +439,25 @@ class PatientFlowTestCase(unittest.TestCase):
             appointment_date=date.fromisoformat(self.yesterday),
             appointment_time=time(10, 0),
             status=Appointment.STATUS_COMPLETED,
-            queue_number=1,
         )
         db.session.add_all([checked_in, completed])
+        db.session.flush()
+        db.session.add_all([
+            Queue(
+                appointment_id=checked_in.appointment_id,
+                doctor_id=checked_in.doctor_id,
+                queue_number=3,
+                queue_date=checked_in.appointment_date,
+                status="Waiting",
+            ),
+            Queue(
+                appointment_id=completed.appointment_id,
+                doctor_id=completed.doctor_id,
+                queue_number=1,
+                queue_date=completed.appointment_date,
+                status="Completed",
+            ),
+        ])
         db.session.commit()
 
         self.login("alice@example.com")
