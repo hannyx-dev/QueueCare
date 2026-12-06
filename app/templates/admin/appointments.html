@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments | QueueCare</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 35px 20px;
+            color: #243b53;
+        }
+        .container { max-width: 1150px; margin: auto; }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+        .navigation {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        a { color: #2463a6; text-decoration: none; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+        th { background: #f4f6f9; }
+        .empty { color: #627d98; padding: 20px 0; }
+        @media (max-width: 700px) {
+            body { padding: 15px; }
+            .table-wrapper { overflow-x: auto; }
+            table { min-width: 850px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="navigation">
+        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('admin.doctors') }}">Manage Doctors</a>
+        <a href="{{ url_for('admin.appointments') }}">View Appointments</a>
+    </div>
+
+    <div class="card">
+        <h1>Appointment Overview</h1>
+        <p>Monitor patient appointments registered in QueueCare.</p>
+
+        {% if appointments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.appointment_id }}</td>
+                        <td>{{ appointment.patient.full_name }}</td>
+                        <td>{{ appointment.doctor.full_name }}</td>
+                        <td>{{ appointment.appointment_date }}</td>
+                        <td>{{ appointment.appointment_time }}</td>
+                        <td>{{ appointment.status|replace('_', ' ')|title }}</td>
+                        <td>{{ appointment.reason or 'Not specified' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="empty">No appointments have been recorded yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+</body>
+</html>
