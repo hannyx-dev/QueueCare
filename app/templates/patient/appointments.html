@@ -110,7 +110,7 @@
             text-transform: uppercase;
         }
 
-        .badge-scheduled { background: #e3f2fd; color: #1565c0; }
+        .badge-booked, .badge-scheduled { background: #e3f2fd; color: #1565c0; }
         .badge-checked_in { background: #fff8e1; color: #b76e00; }
         .badge-in_progress { background: #ede7f6; color: #5e35b1; }
         .badge-completed { background: #e8f5e9; color: #256029; }
@@ -162,7 +162,7 @@
                             <p><strong>Date:</strong> {{ appt.appointment_date.strftime('%Y-%m-%d') }} | <strong>Time:</strong> {{ appt.formatted_time }}</p>
                             <p>
                                 <strong>Status:</strong>
-                                <span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_', ' ') }}</span>
+                                <span class="badge badge-{{ appt.status.lower().replace(' ', '_') }}">{{ appt.status }}</span>
                                 {% if appt.queue_number is not none %}
                                     | <strong>Queue #:</strong> {{ appt.queue_number }}
                                 {% endif %}
@@ -198,7 +198,7 @@
                             <p><strong>Date:</strong> {{ appt.appointment_date.strftime('%Y-%m-%d') }} | <strong>Time:</strong> {{ appt.formatted_time }}</p>
                             <p>
                                 <strong>Status:</strong>
-                                <span class="badge badge-{{ appt.status }}">{{ appt.status.replace('_', ' ') }}</span>
+                                <span class="badge badge-{{ appt.status.lower().replace(' ', '_') }}">{{ appt.status }}</span>
                                 {% if appt.queue_number is not none %}
                                     | <strong>Queue #:</strong> {{ appt.queue_number }}
                                 {% endif %}

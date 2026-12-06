@@ -1,0 +1,10 @@
+:root { --qc-ink:#17313a; --qc-teal:#0f766e; --qc-mist:#eef4f3; }
+body { background: var(--qc-mist); color: var(--qc-ink); }
+.navbar-qc { background: var(--qc-ink); }
+.navbar-qc .navbar-brand { font-weight: 700; letter-spacing: .01em; }
+.btn-qc { background: var(--qc-teal); border-color: var(--qc-teal); color: #fff; }
+.btn-qc:hover { background: #0b5f58; border-color: #0b5f58; color: #fff; }
+.panel { background: #fff; border: 1px solid #d5e2e0; border-radius: .5rem; padding: 1.25rem; }
+.queue-no { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.1rem; }
+.serving { border-left: 4px solid var(--qc-teal); }
+.stat { font-size: 2rem; font-weight: 700; line-height: 1; }

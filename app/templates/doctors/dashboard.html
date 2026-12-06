@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Dashboard · QueueCare{% endblock %}
+{% block content %}
+<h1 class="h4">Dr. {{ doctor.name }}</h1>
+<p class="text-muted">{{ doctor.specialization }} · {{ today.strftime('%A, %d %B %Y') }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="panel"><div class="stat">{{ stats.scheduled }}</div>Scheduled today</div></div>
+  <div class="col-6 col-md-3"><div class="panel"><div class="stat">{{ stats.checked_in }}</div>Checked in, waiting</div></div>
+  <div class="col-6 col-md-3"><div class="panel"><div class="stat">{{ stats.completed }}</div>Completed</div></div>
+  <div class="col-6 col-md-3"><div class="panel serving">
+    {% if stats.current %}<div class="fw-bold">{{ stats.current.patient.full_name }}</div>{{ badge(stats.current.status) }} · Queue {{ stats.current.queue_entry.display_number }}
+    {% elif stats.next_up %}<div class="fw-bold">Next: {{ stats.next_up.patient.full_name }}</div>Queue {{ stats.next_up.queue_entry.display_number }}
+    {% else %}<div class="fw-bold">No one in consultation</div>Waiting for check-ins{% endif %}
+  </div></div>
+</div>
+<div class="panel">
+  <div class="d-flex justify-content-between mb-2"><h2 class="h6 mb-0">Today's appointments</h2>
+    <div><a class="btn btn-sm btn-qc" href="{{ url_for('doctors.doctor_schedule') }}">Open schedule</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('doctors.doctor_availability') }}">Manage availability</a></div></div>
+  <table class="table mb-0">
+    {% for a in stats.appointments %}
+    <tr><td>{{ a.appointment_time|t12 }}</td><td>{{ a.patient.full_name }}</td><td>{{ badge(a.status) }}</td>
+        <td>{{ a.queue_entry.display_number if a.queue_entry else '' }}</td></tr>
+    {% else %}<tr><td class="text-muted">No appointments today.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

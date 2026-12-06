@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}{{ 'Edit' if doctor else 'Add' }} doctor · QueueCare{% endblock %}
+{% block content %}
+{% set v = form or {} %}
+<div class="row"><div class="col-lg-7">
+<div class="panel">
+  <h1 class="h4 mb-3">{{ 'Edit ' ~ doctor.name if doctor else 'Add a doctor' }}</h1>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    <div class="mb-3"><label class="form-label" for="full_name">Full name</label>
+      <input class="form-control" id="full_name" name="full_name" required value="{{ v.get('full_name', doctor.name if doctor else '') }}"></div>
+    <div class="mb-3"><label class="form-label" for="email">Email</label>
+      <input class="form-control" id="email" name="email" type="email" required value="{{ v.get('email', doctor.user.email if doctor else '') }}"></div>
+    <div class="row">
+      <div class="col-sm-6 mb-3"><label class="form-label" for="specialization">Specialization</label>
+        <input class="form-control" id="specialization" name="specialization" required value="{{ v.get('specialization', doctor.specialization if doctor else '') }}"></div>
+      <div class="col-sm-6 mb-3"><label class="form-label" for="contact">Contact number</label>
+        <input class="form-control" id="contact" name="contact" value="{{ v.get('contact', (doctor.user.contact or '') if doctor else '') }}"></div>
+    </div>
+    {% if not doctor %}
+    <div class="mb-3"><label class="form-label" for="password">Temporary password</label>
+      <input class="form-control" id="password" name="password" type="password" minlength="8" required>
+      <div class="form-text">At least 8 characters. The doctor can use it to log in.</div></div>
+    <hr>
+    <h2 class="h6">Availability (optional, the doctor can set it later)</h2>
+    {% set sel_days = v.get('working_days', []) %}{% set sel_start = v.get('start_time', '') %}{% set sel_end = v.get('end_time', '') %}
+    {% include "doctors/_availability_fields.html" %}
+    {% endif %}
+    <button class="btn btn-qc" type="submit">{{ 'Save changes' if doctor else 'Add doctor' }}</button>
+    <a class="btn btn-link" href="{{ url_for('doctors.list_doctors') }}">Cancel</a>
+  </form>
+</div></div></div>
+{% endblock %}

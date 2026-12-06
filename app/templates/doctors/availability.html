@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Availability · QueueCare{% endblock %}
+{% block content %}
+<div class="row"><div class="col-lg-7"><div class="panel">
+  <h1 class="h4 mb-1">My availability</h1>
+  <p class="text-muted">Currently: {{ doctor.working_days.replace(',', ', ') or 'not set' }} · {{ doctor.start_time|t12 }} – {{ doctor.end_time|t12 }}</p>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {% set sel_days = request.form.getlist('working_days') if request.method == 'POST' else doctor.days_list %}
+    {% set sel_start = request.form.get('start_time', '') if request.method == 'POST' else (doctor.start_time.strftime('%H:%M') if doctor.start_time else '') %}
+    {% set sel_end = request.form.get('end_time', '') if request.method == 'POST' else (doctor.end_time.strftime('%H:%M') if doctor.end_time else '') %}
+    {% include "doctors/_availability_fields.html" %}
+    <button class="btn btn-qc" type="submit">Save availability</button>
+  </form>
+</div></div></div>
+{% endblock %}

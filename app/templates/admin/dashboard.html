@@ -68,7 +68,10 @@
     <div class="navigation">
         <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
         <a href="{{ url_for('admin.doctors') }}">Manage Doctors</a>
+        <a href="{{ url_for('doctors.list_doctors') }}">Doctor Profiles &amp; Add</a>
         <a href="{{ url_for('admin.appointments') }}">View Appointments</a>
+        <a href="{{ url_for('queue.receptionist_dashboard') }}">Check-In Desk</a>
+        <a href="{{ url_for('queue.view_queue') }}">Queue Board</a>
     </div>
 
     <div class="cards">

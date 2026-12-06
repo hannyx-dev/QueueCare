@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf %}
+{% block title %}Check-in · QueueCare{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div><h1 class="h4 mb-0">Today's appointments</h1><span class="text-muted">{{ today.strftime('%A, %d %B %Y') }}</span></div>
+  <form class="d-flex gap-2" method="get">
+    <input class="form-control" type="search" name="q" value="{{ term }}" placeholder="Patient, doctor or appointment ID" aria-label="Search appointments">
+    <button class="btn btn-qc" type="submit">Search</button>
+  </form>
+</div>
+<div class="panel table-responsive">
+  <table class="table align-middle mb-0">
+    <thead><tr><th>ID</th><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Queue</th><th></th></tr></thead>
+    <tbody>
+    {% for a in appointments %}
+      <tr>
+        <td>{{ a.appointment_id }}</td><td>{{ a.appointment_time|t12 }}</td>
+        <td>{{ a.patient.full_name }}</td><td>{{ a.doctor.name }}</td>
+        <td>{{ badge(a.status) }}</td>
+        <td class="queue-no">{{ a.queue_entry.display_number if a.queue_entry else '-' }}</td>
+        <td class="text-end">
+          {% if a.status == 'Booked' %}
+          <form method="post" action="{{ url_for('queue.check_in') }}">
+            {{ csrf() }}<input type="hidden" name="appointment_id" value="{{ a.appointment_id }}"><input type="hidden" name="q" value="{{ term }}">
+            <button class="btn btn-sm btn-qc" type="submit">Check in</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">{{ 'No appointments match your search.' if term else 'No appointments today.' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

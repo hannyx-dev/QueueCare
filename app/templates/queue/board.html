@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf %}
+{% block title %}Queue · QueueCare{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <div><h1 class="h4 mb-0">Waiting queue</h1><span class="text-muted">{{ on_date.strftime('%A, %d %B %Y') }}</span></div>
+  <form class="d-flex gap-2" method="get">
+    <input class="form-control" type="date" name="date" value="{{ on_date.isoformat() }}" aria-label="Date">
+    <button class="btn btn-qc" type="submit">Show</button>
+  </form>
+</div>
+{% for b in blocks %}
+<div class="panel mb-4">
+  <h2 class="h5">Dr. {{ b.doctor.name }} <small class="text-muted">{{ b.doctor.specialization }}</small></h2>
+  <div class="row g-3 my-1">
+    <div class="col-md-6"><div class="panel serving py-2">Now serving:
+      <strong>{% if b.serving %}{{ b.serving.display_number }} · {{ b.serving.appointment.patient.full_name }}{% else %}nobody{% endif %}</strong></div></div>
+    <div class="col-md-6"><div class="panel py-2">Next:
+      <strong>{% if b.next %}{{ b.next.display_number }} · {{ b.next.appointment.patient.full_name }}{% else %}nobody waiting{% endif %}</strong></div></div>
+  </div>
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>No.</th><th>Patient</th><th>Status</th>{% if can_update %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for e in b.entries %}
+      <tr>
+        <td class="queue-no">{{ e.display_number }}</td>
+        <td>{{ e.appointment.patient.full_name }}</td>
+        <td>{{ badge(e.status) }}</td>
+        {% if can_update %}
+        <td class="text-end">
+          <form class="d-inline" method="post" action="{{ url_for('queue.update_queue', queue_id=e.queue_id) }}">
+            {{ csrf() }}<input type="hidden" name="date" value="{{ on_date.isoformat() }}">
+            {% for s in transitions[e.status]|sort %}
+            <button class="btn btn-sm {{ 'btn-qc' if s in ('In Progress', 'Completed') else 'btn-outline-secondary' }}" name="status" value="{{ s }}">{{ labels[s] }}</button>
+            {% endfor %}
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% else %}
+<div class="panel text-center text-muted py-4">Nobody has been checked in on this date.</div>
+{% endfor %}
+{% endblock %}
