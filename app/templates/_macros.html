@@ -1,5 +1,5 @@
 {% macro badge(s) -%}
-{% set c = {'Booked':'secondary','Cancelled':'danger','Checked In':'info','In Progress':'warning','Completed':'success','Waiting':'secondary','Skipped':'dark'} -%}
-<span class="badge text-bg-{{ c.get(s, 'light') }}">{{ s }}</span>
+{% set key = s.lower().replace(' ', '_') -%}
+<span class="qc-badge qc-badge-{{ key }}">{{ s }}</span>
 {%- endmacro %}
 {% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}

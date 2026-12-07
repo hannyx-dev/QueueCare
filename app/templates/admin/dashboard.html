@@ -1,128 +1,37 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administrator Dashboard | QueueCare</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 35px 20px;
-            color: #243b53;
-        }
-        .container { max-width: 1100px; margin: auto; }
-        .header, .card, .navigation {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.06);
-        }
-        h1 { margin-top: 0; }
-        .header p { color: #627d98; }
-        .navigation { display: flex; gap: 20px; flex-wrap: wrap; }
-        a { color: #2463a6; text-decoration: none; font-weight: bold; }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-            gap: 18px;
-        }
-        .stat { font-size: 30px; font-weight: bold; margin: 12px 0 0; }
-        .label { color: #627d98; margin: 0; }
-        .message { padding: 12px; margin-bottom: 12px; border-radius: 6px; }
-        .success { background: #e8f5e9; color: #256029; }
-        .error { background: #fdecea; color: #b00020; }
-        button {
-            background: #c0392b;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 11px 18px;
-            cursor: pointer;
-        }
-        @media (max-width: 600px) {
-            body { padding: 15px; }
-            .navigation { flex-direction: column; gap: 12px; }
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="message {{ category }}">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
-
-    <div class="header">
-        <h1>Administrator Dashboard</h1>
-        <p>Welcome, {{ current_user.full_name }}.</p>
-        <p>Monitor QueueCare users, doctors and appointments.</p>
-    </div>
-
-    <div class="navigation">
-        <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('admin.doctors') }}">Manage Doctors</a>
-        <a href="{{ url_for('doctors.list_doctors') }}">Doctor Profiles &amp; Add</a>
-        <a href="{{ url_for('admin.appointments') }}">View Appointments</a>
-        <a href="{{ url_for('queue.receptionist_dashboard') }}">Check-In Desk</a>
-        <a href="{{ url_for('queue.view_queue') }}">Queue Board</a>
-    </div>
-
-    <div class="cards">
-        <div class="card">
-            <p class="label">Total Users</p>
-            <p class="stat">{{ stats.total_users }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Total Patients</p>
-            <p class="stat">{{ stats.total_patients }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Total Doctors</p>
-            <p class="stat">{{ stats.total_doctors }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Available Doctors</p>
-            <p class="stat">{{ stats.available_doctors }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Unavailable Doctors</p>
-            <p class="stat">{{ stats.unavailable_doctors }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Total Appointments</p>
-            <p class="stat">{{ stats.total_appointments }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Scheduled Appointments</p>
-            <p class="stat">{{ stats.scheduled }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Completed Appointments</p>
-            <p class="stat">{{ stats.completed }}</p>
-        </div>
-        <div class="card">
-            <p class="label">Cancelled Appointments</p>
-            <p class="stat">{{ stats.cancelled }}</p>
-        </div>
-    </div>
-
-    <div class="header">
-        <h2>Administrator Controls</h2>
-        <p>Manage doctor availability and monitor appointment records.</p>
-        <a href="{{ url_for('admin.doctors') }}">Manage Doctor Availability →</a>
-    </div>
-
-    <form method="POST" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Log Out</button>
-    </form>
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard | QueueCare{% endblock %}
+{% block content %}
+<div class="qc-hero mb-4">
+  <span class="qc-badge qc-badge-booked mb-2">Clinic Overview</span>
+  <h1 class="h3 fw-bold mb-1">Administrator Dashboard</h1>
+  <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}. Monitor QueueCare users, doctors, and appointments.</p>
 </div>
-</body>
-</html>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a class="btn btn-qc" href="{{ url_for('admin.doctors') }}">Manage Doctors</a>
+  <a class="btn btn-qc-soft" href="{{ url_for('doctors.list_doctors') }}">Doctor Profiles &amp; Add</a>
+  <a class="btn btn-qc-soft" href="{{ url_for('admin.appointments') }}">View Appointments</a>
+  <a class="btn btn-qc-soft" href="{{ url_for('queue.receptionist_dashboard') }}">Check-In Desk</a>
+  <a class="btn btn-qc-soft" href="{{ url_for('queue.view_queue') }}">Queue Board</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card qc-card-ice"><div class="small text-muted fw-semibold">Total Users</div><div class="stat mt-2">{{ stats.total_users }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card qc-card-sky"><div class="small text-muted fw-semibold">Total Patients</div><div class="stat mt-2">{{ stats.total_patients }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card qc-card-periwinkle"><div class="small text-muted fw-semibold">Total Doctors</div><div class="stat mt-2">{{ stats.total_doctors }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card qc-card-slate"><div class="small text-muted fw-semibold">Available Doctors</div><div class="stat mt-2" style="color:#2563eb;">{{ stats.available_doctors }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card"><div class="small text-muted fw-semibold">Unavailable Doctors</div><div class="stat mt-2">{{ stats.unavailable_doctors }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card"><div class="small text-muted fw-semibold">Total Appointments</div><div class="stat mt-2">{{ stats.total_appointments }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card"><div class="small text-muted fw-semibold">Scheduled Appointments</div><div class="stat mt-2" style="color:#2563eb;">{{ stats.scheduled }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card"><div class="small text-muted fw-semibold">Completed Appointments</div><div class="stat mt-2">{{ stats.completed }}</div></div></div>
+  <div class="col-6 col-md-4 col-lg-3"><div class="qc-card"><div class="small text-muted fw-semibold">Cancelled Appointments</div><div class="stat mt-2">{{ stats.cancelled }}</div></div></div>
+</div>
+
+<div class="qc-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h2 class="h5 fw-bold mb-1">Administrator Controls</h2>
+    <p class="text-muted small mb-0">Manage doctor availability and monitor appointment records.</p>
+  </div>
+  <a class="btn btn-qc" href="{{ url_for('admin.doctors') }}">Manage Doctor Availability &rarr;</a>
+</div>
+{% endblock %}

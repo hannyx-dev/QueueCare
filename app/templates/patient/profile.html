@@ -1,133 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Profile | QueueCare{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="qc-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h1 class="h3 fw-bold mb-1">My Profile</h1>
+          <p class="text-muted small mb-0">View and update your personal information.</p>
+        </div>
+        <a class="btn btn-qc-soft btn-sm" href="{{ url_for('patient.dashboard') }}">Back to Dashboard</a>
+      </div>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Profile | QueueCare</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 40px 20px;
-        }
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label for="full_name" class="form-label fw-semibold small">Full Name</label>
+          <input type="text" id="full_name" name="full_name" class="form-control" value="{{ user.full_name }}" maxlength="100" required>
+        </div>
 
-        .container {
-            max-width: 550px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-        }
+        <div class="mb-3">
+          <label for="email" class="form-label fw-semibold small">Email Address</label>
+          <input type="email" id="email" class="form-control bg-light" value="{{ user.email }}" readonly>
+        </div>
 
-        h1 {
-            color: #243b53;
-            margin-top: 0;
-        }
+        <div class="mb-4">
+          <label for="contact" class="form-label fw-semibold small">Contact Number</label>
+          <input type="text" id="contact" name="contact" class="form-control" value="{{ user.contact or '' }}" maxlength="20">
+        </div>
 
-        label {
-            display: block;
-            margin-top: 20px;
-            margin-bottom: 8px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid #ccd2d8;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        input[readonly] {
-            background: #f0f2f5;
-        }
-
-        button {
-            margin-top: 25px;
-            padding: 12px 20px;
-            background: #2463a6;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #2463a6;
-            text-decoration: none;
-        }
-
-        .message {
-            padding: 10px;
-            margin-bottom: 10px;
-            border-radius: 5px;
-        }
-
-        .message.success {
-            background: #e8f5e9;
-            color: #256029;
-        }
-
-        .message.error {
-            background: #fdecea;
-            color: #b00020;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>My Profile</h1>
-        <p>View and update your personal information.</p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="message {{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
-
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label for="full_name">Full Name</label>
-            <input
-                type="text"
-                id="full_name"
-                name="full_name"
-                value="{{ user.full_name }}"
-                maxlength="100"
-                required
-            >
-
-            <label for="email">Email Address</label>
-            <input
-                type="email"
-                id="email"
-                value="{{ user.email }}"
-                readonly
-            >
-
-            <label for="contact">Contact Number</label>
-            <input
-                type="text"
-                id="contact"
-                name="contact"
-                value="{{ user.contact or '' }}"
-                maxlength="20"
-            >
-
-            <button type="submit">Save Changes</button>
-        </form>
-
-        <a class="back" href="{{ url_for('patient.dashboard') }}">
-            Back to Dashboard
-        </a>
+        <button type="submit" class="btn btn-qc w-100 py-2">Save Changes</button>
+      </form>
     </div>
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

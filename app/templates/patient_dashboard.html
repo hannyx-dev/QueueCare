@@ -1,189 +1,160 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Patient Dashboard | QueueCare{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <p class="text-muted small mb-1">Welcome back to QueueCare</p>
+    <h1 class="h3 fw-bold mb-0">Hi, {{ user.full_name }}</h1>
+  </div>
+  <a href="{{ url_for('patient.profile') }}" class="qc-avatar text-decoration-none" title="My Profile">
+    {{ user.full_name[0]|upper if user.full_name else 'P' }}
+  </a>
+</div>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Dashboard | QueueCare</title>
+<div class="qc-card mb-4 py-3">
+  <div class="week-strip" id="qc-week-strip"></div>
+</div>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 850px;
-            margin: auto;
-        }
-
-        .header {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        }
-
-        h1 {
-            color: #243b53;
-            margin-top: 0;
-        }
-
-        .header p {
-            color: #627d98;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        }
-
-        .card h2 {
-            color: #243b53;
-            font-size: 19px;
-        }
-
-        .card p {
-            color: #627d98;
-            line-height: 1.5;
-        }
-
-        .card a {
-            display: inline-block;
-            margin-top: 10px;
-            color: #2463a6;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .logout-button {
-            margin-top: 25px;
-            padding: 12px 22px;
-            background: #c0392b;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .upcoming {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            margin-top: 25px;
-            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-        }
-
-        .upcoming h2 {
-            color: #243b53;
-            margin-top: 0;
-        }
-
-        .upcoming-item {
-            border-bottom: 1px solid #e2e8f0;
-            padding: 10px 0;
-        }
-
-        .upcoming-item:last-child {
-            border-bottom: none;
-        }
-
-        .message {
-            padding: 10px 12px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-        }
-
-        .message.success {
-            background: #e8f5e9;
-            color: #256029;
-        }
-
-        .message.error {
-            background: #fdecea;
-            color: #b00020;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="container">
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% for category, message in messages %}
-                <div class="message {{ category }}">{{ message }}</div>
-            {% endfor %}
-        {% endwith %}
-
-        <div class="header">
-            <h1>Welcome, {{ user.full_name }}!</h1>
-            <p>Welcome to your QueueCare patient dashboard.</p>
-            <p>Manage your profile and access your healthcare services.</p>
-        </div>
-
-        <div class="cards">
-
-            <div class="card">
-                <h2>My Profile</h2>
-                <p>View and update your personal information.</p>
-                <a href="{{ url_for('patient.profile') }}">View Profile</a>
-            </div>
-
-            <div class="card">
-                <h2>Find a Doctor</h2>
-                <p>Explore available doctors and their specializations.</p>
-                <a href="{{ url_for('patient.doctor_directory') }}">Browse Doctors</a>
-            </div>
-
-            <div class="card">
-                <h2>Book Appointment</h2>
-                <p>Schedule an appointment with a doctor.</p>
-                <a href="{{ url_for('patient.book_appointment') }}">Book Now</a>
-            </div>
-
-            <div class="card">
-                <h2>Appointment History</h2>
-                <p>View your previous and upcoming appointments.</p>
-                <a href="{{ url_for('patient.appointments') }}">View Appointments</a>
-            </div>
-
-        </div>
-
-        <div class="upcoming">
-            <h2>Upcoming Appointments</h2>
-            {% if upcoming_appointments %}
-                {% for appt in upcoming_appointments %}
-                    <div class="upcoming-item">
-                        <strong>{{ appt.doctor.full_name }}</strong> ({{ appt.doctor.specialization }})
-                        — {{ appt.appointment_date.strftime('%Y-%m-%d') }} at {{ appt.formatted_time }}
-                        [{{ appt.status.replace('_', ' ') }}]
-                    </div>
-                {% endfor %}
-                <p><a href="{{ url_for('patient.appointments') }}">Manage all appointments</a></p>
-            {% else %}
-                <p>You have no upcoming appointments. <a href="{{ url_for('patient.book_appointment') }}">Book one now</a>.</p>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="qc-hero h-100 d-flex flex-column justify-content-between">
+      <div>
+        <span class="qc-badge qc-badge-booked mb-2">Clinic Care</span>
+        {% if upcoming_appointments %}
+          {% set next_appt = upcoming_appointments[0] %}
+          <h2 class="h4 fw-bold mb-1">Next: {{ next_appt.doctor.full_name }}</h2>
+          <p class="text-muted mb-3">
+            {{ next_appt.doctor.specialization }} · {{ next_appt.appointment_date.strftime('%a, %d %b %Y') }} at {{ next_appt.formatted_time }}
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            {{ badge(next_appt.status) }}
+            {% if next_appt.queue_number is not none %}
+              <span class="qc-badge qc-badge-checked_in">Queue #{{ '%03d'|format(next_appt.queue_number) }}</span>
             {% endif %}
-        </div>
-
-        <form method="POST" action="{{ url_for('auth.logout') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="logout-button">Log Out</button>
-        </form>
-
+          </div>
+        {% else %}
+          <h2 class="h4 fw-bold mb-1">Let's schedule your visit</h2>
+          <p class="text-muted mb-3">Browse available doctors and reserve a 30-minute clinic slot in seconds.</p>
+        {% endif %}
+      </div>
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <a class="btn btn-qc" href="{{ url_for('patient.book_appointment') }}">+ Book Appointment</a>
+        <a class="btn btn-qc-soft" href="{{ url_for('patient.appointments') }}">View All</a>
+      </div>
     </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="qc-card qc-card-slate h-100 d-flex flex-column justify-content-between">
+      <div>
+        <span class="text-muted small fw-semibold">Active Bookings</span>
+        <div class="stat my-2" style="color:#2563eb;">{{ upcoming_appointments|length }}</div>
+        <p class="text-muted small mb-0">Upcoming or checked-in visits</p>
+      </div>
+      <a class="fw-semibold small text-decoration-none mt-3" style="color:#2563eb;" href="{{ url_for('patient.doctor_directory') }}">Explore Doctors &rarr;</a>
+    </div>
+  </div>
+</div>
 
-</body>
-</html>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 fw-bold mb-0">Quick Actions</h2>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="qc-card qc-card-sky h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h3 class="h6 fw-bold mb-1">My Profile</h3>
+        <p class="text-muted small mb-3">View and update your personal information.</p>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="badge bg-white text-dark rounded-pill px-3 py-1">Account</span>
+        <a class="fw-semibold small text-decoration-none" style="color:#0369a1;" href="{{ url_for('patient.profile') }}">View Profile</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="qc-card qc-card-ice h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h3 class="h6 fw-bold mb-1">Find a Doctor</h3>
+        <p class="text-muted small mb-3">Explore available doctors and their specializations.</p>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="badge bg-white text-dark rounded-pill px-3 py-1">Directory</span>
+        <a class="fw-semibold small text-decoration-none" style="color:#2563eb;" href="{{ url_for('patient.doctor_directory') }}">Browse Doctors</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="qc-card qc-card-periwinkle h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h3 class="h6 fw-bold mb-1">Book Appointment</h3>
+        <p class="text-muted small mb-3">Schedule an appointment with a doctor.</p>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="badge bg-white text-dark rounded-pill px-3 py-1">30 min</span>
+        <a class="fw-semibold small text-decoration-none" style="color:#4338ca;" href="{{ url_for('patient.book_appointment') }}">Book Now</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="qc-card qc-card-slate h-100 d-flex flex-column justify-content-between">
+      <div>
+        <h3 class="h6 fw-bold mb-1">Appointment History</h3>
+        <p class="text-muted small mb-3">View your previous and upcoming appointments.</p>
+      </div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="badge bg-white text-dark rounded-pill px-3 py-1">History</span>
+        <a class="fw-semibold small text-decoration-none" style="color:#334155;" href="{{ url_for('patient.appointments') }}">View Appointments</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="qc-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Upcoming Appointments</h2>
+    <a class="small fw-semibold text-decoration-none" style="color:#2563eb;" href="{{ url_for('patient.appointments') }}">Manage all appointments</a>
+  </div>
+  {% if upcoming_appointments %}
+    <div class="list-group list-group-flush">
+      {% for appt in upcoming_appointments %}
+        <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2 border-light">
+          <div>
+            <div class="fw-bold">{{ appt.doctor.full_name }} <span class="text-muted fw-normal">({{ appt.doctor.specialization }})</span></div>
+            <div class="text-muted small">{{ appt.appointment_date.strftime('%Y-%m-%d') }} at {{ appt.formatted_time }}</div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {{ badge(appt.status) }}
+            {% if appt.queue_number is not none %}
+              <span class="queue-no">#{{ '%03d'|format(appt.queue_number) }}</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">You have no upcoming appointments. <a href="{{ url_for('patient.book_appointment') }}" style="color:#2563eb;">Book one now</a>.</p>
+  {% endif %}
+</div>
+
+<script>
+  (function () {
+    const strip = document.getElementById("qc-week-strip");
+    if (!strip) return;
+    const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const today = new Date();
+    const mondayOffset = (today.getDay() + 6) % 7;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - mondayOffset);
+    labels.forEach((lbl, idx) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + idx);
+      const isToday = d.toDateString() === today.toDateString();
+      const el = document.createElement("div");
+      el.className = "week-day" + (isToday ? " is-today" : "");
+      el.innerHTML = `<span class="day-label">${lbl}</span><span class="day-num">${d.getDate()}</span>`;
+      strip.appendChild(el);
+    });
+  })();
+</script>
+{% endblock %}

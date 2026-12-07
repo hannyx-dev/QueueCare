@@ -2,21 +2,65 @@
 {% from "_macros.html" import badge, csrf %}
 {% block title %}Queue · QueueCare{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-  <div><h1 class="h4 mb-0">Waiting queue</h1><span class="text-muted">{{ on_date.strftime('%A, %d %B %Y') }}</span></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Waiting Queue</h1>
+    <span class="text-muted small">{{ on_date.strftime('%A, %d %B %Y') }}</span>
+  </div>
   <form class="d-flex gap-2" method="get">
     <input class="form-control" type="date" name="date" value="{{ on_date.isoformat() }}" aria-label="Date">
     <button class="btn btn-qc" type="submit">Show</button>
   </form>
 </div>
 {% for b in blocks %}
+{% set total_q = b.entries|length or 1 %}
+{% set n_wait = b.entries|selectattr('status', 'equalto', 'Waiting')|list|length %}
+{% set n_prog = b.entries|selectattr('status', 'equalto', 'In Progress')|list|length %}
+{% set n_done = b.entries|selectattr('status', 'equalto', 'Completed')|list|length %}
+{% set n_skip = b.entries|selectattr('status', 'equalto', 'Skipped')|list|length %}
 <div class="panel mb-4">
-  <h2 class="h5">Dr. {{ b.doctor.name }} <small class="text-muted">{{ b.doctor.specialization }}</small></h2>
-  <div class="row g-3 my-1">
-    <div class="col-md-6"><div class="panel serving py-2">Now serving:
-      <strong>{% if b.serving %}{{ b.serving.display_number }} · {{ b.serving.appointment.patient.full_name }}{% else %}nobody{% endif %}</strong></div></div>
-    <div class="col-md-6"><div class="panel py-2">Next:
-      <strong>{% if b.next %}{{ b.next.display_number }} · {{ b.next.appointment.patient.full_name }}{% else %}nobody waiting{% endif %}</strong></div></div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h2 class="h5 fw-bold mb-0">Dr. {{ b.doctor.name }} <span class="qc-badge qc-badge-booked ms-1">{{ b.doctor.specialization }}</span></h2>
+    <span class="text-muted small">{{ b.entries|length }} checked in</span>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-7 d-flex flex-column gap-3">
+      <div class="panel serving py-3">
+        <div class="small text-muted fw-semibold">Now serving</div>
+        <div class="h5 fw-bold mb-0 mt-1">
+          {% if b.serving %}{{ b.serving.display_number }} · {{ b.serving.appointment.patient.full_name }}{% else %}Nobody{% endif %}
+        </div>
+      </div>
+      <div class="panel qc-card-ice py-3">
+        <div class="small text-muted fw-semibold">Next Up</div>
+        <div class="h5 fw-bold mb-0 mt-1">
+          {% if b.next %}{{ b.next.display_number }} · {{ b.next.appointment.patient.full_name }}{% else %}Nobody waiting{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="panel h-100 d-flex flex-column justify-content-center">
+        <div class="small text-muted fw-semibold mb-2">Queue Status Breakdown</div>
+        <div class="capsule-chart">
+          <div class="capsule-col">
+            <div class="capsule-track"><div class="capsule-fill capsule-waiting" style="height:{{ [25, (n_wait * 100 // total_q)]|max }}%">{{ n_wait }}</div></div>
+            <span class="capsule-label">Waiting</span>
+          </div>
+          <div class="capsule-col">
+            <div class="capsule-track"><div class="capsule-fill capsule-progress" style="height:{{ [25, (n_prog * 100 // total_q)]|max }}%">{{ n_prog }}</div></div>
+            <span class="capsule-label">Active</span>
+          </div>
+          <div class="capsule-col">
+            <div class="capsule-track"><div class="capsule-fill capsule-completed" style="height:{{ [25, (n_done * 100 // total_q)]|max }}%">{{ n_done }}</div></div>
+            <span class="capsule-label">Done</span>
+          </div>
+          <div class="capsule-col">
+            <div class="capsule-track"><div class="capsule-fill capsule-skipped" style="height:{{ [25, (n_skip * 100 // total_q)]|max }}%">{{ n_skip }}</div></div>
+            <span class="capsule-label">Skipped</span>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="table-responsive"><table class="table align-middle mb-0">
     <thead><tr><th>No.</th><th>Patient</th><th>Status</th>{% if can_update %}<th></th>{% endif %}</tr></thead>
@@ -24,14 +68,14 @@
     {% for e in b.entries %}
       <tr>
         <td class="queue-no">{{ e.display_number }}</td>
-        <td>{{ e.appointment.patient.full_name }}</td>
+        <td class="fw-semibold">{{ e.appointment.patient.full_name }}</td>
         <td>{{ badge(e.status) }}</td>
         {% if can_update %}
         <td class="text-end">
           <form class="d-inline" method="post" action="{{ url_for('queue.update_queue', queue_id=e.queue_id) }}">
             {{ csrf() }}<input type="hidden" name="date" value="{{ on_date.isoformat() }}">
             {% for s in transitions[e.status]|sort %}
-            <button class="btn btn-sm {{ 'btn-qc' if s in ('In Progress', 'Completed') else 'btn-outline-secondary' }}" name="status" value="{{ s }}">{{ labels[s] }}</button>
+            <button class="btn btn-sm btn-pill {{ 'btn-qc' if s in ('In Progress', 'Completed') else 'btn-outline-secondary' }}" name="status" value="{{ s }}">{{ labels[s] }}</button>
             {% endfor %}
           </form>
         </td>

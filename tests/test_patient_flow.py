@@ -484,7 +484,7 @@ class PatientFlowTestCase(unittest.TestCase):
         self.assertIn(b"Dr. Ahmed Khan", resp.data)
         self.assertIn(b"09:30 AM", resp.data)
         self.assertIn(b"Queue #:</strong> 3", resp.data)
-        self.assertIn(b"completed", resp.data)
+        self.assertIn(b"Completed", resp.data)
 
         # Dashboard shows upcoming appointment summary
         dash_resp = self.client.get("/patient/dashboard")
